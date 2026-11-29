@@ -1,12 +1,13 @@
 CXX := clang++
 CXXFLAGS := -std=c++20 -Wall -Wextra -Wconversion
-CXXFLAGS += $(shell pkg-config --cflags raylib)
+CXXFLAGS += $(shell pkg-config --cflags raylib) -Iinclude
 LDLIBS := $(shell pkg-config --libs raylib) 
 
 TARGET := sand
-SRC := main.cpp
+SRC := main.cpp button.cpp
+HDRS := button.hpp
 
-$(TARGET): $(SRC)
+$(TARGET): $(SRC) $(HDRS) 
 	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET) $(LDLIBS)
 
 run: $(TARGET)

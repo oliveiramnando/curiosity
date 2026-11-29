@@ -2,12 +2,11 @@
 #include <vector>
 #include <map>
 
-#define RAYGUI_IMPLEMENTATION
-#include "raygui.h"
+#include "button.hpp"
 
 using namespace std;
 
-constexpr float PARTICLE_RADIUS = 2.0;
+inline constexpr float PARTICLE_RADIUS{2.0f};
 
 Rectangle fallBtn{10, 10, 100, 40};
 
@@ -40,6 +39,8 @@ int main()
     {
         ClearBackground(BLACK);
         BeginDrawing();
+
+        btnBar();
 
         mouseX = GetMouseX();
         mouseY = GetMouseY();
