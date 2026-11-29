@@ -1,3 +1,0 @@
--std=c++20
--Iinclude
--I/usr/local/Cellar/raylib/6.2/include
