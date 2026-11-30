@@ -20,8 +20,41 @@ void btnBar()
     // top left == 0,0; bottom right == 500, 900/7
     int centerY = (barHeight - Button::BTN_HEIGHT)/2;  
     drawButton(centerY, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Sand");
-    
+    drawButton(centerY*2 + Button::BTN_WIDTH, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Stone");
+}
+
+std::vector<btncoord> getBtns()
+{
+    std::vector<btncoord> btns;
+    int barHeight = GetScreenHeight()/7;
+    int centerY = (barHeight - Button::BTN_HEIGHT)/2;  
+    for (int i = 0; i < Button::NUM_BTN; ++i)
+    {
+        int x = centerY*(i+1) + (Button::BTN_WIDTH*i);
+        btncoord btn{x, centerY};
+        btns.push_back(btn); 
+    }
+
+    return btns;
 }
 
 
+BtnType checkBtn(Vector2 mouse, const std::vector<btncoord>& btns)
+{
+    int i = 0;
+    for (const auto& [x, y] : btns)
+    {
+        Rectangle btn(x, y, Button::BTN_WIDTH, Button::BTN_HEIGHT); 
+        if (CheckCollisionPointRec(mouse, btn))
+        {
+            if (i == 0)
+            {
+                return BtnType::Sand;
+            }
+            return BtnType::Stone;
+        }
+        ++i;
+    }
+    return BtnType::Empty;
+}
 

@@ -1,21 +1,25 @@
 #include <raylib.h>
 #include <array>
+#include <vector>
+#include <iostream>
 
-constexpr int PARTICLE_SIZE{4};
+#include "button.hpp"
+
+constexpr int PARTICLE_SIZE{3};
 constexpr int CELL_SIZE{PARTICLE_SIZE};
 
 constexpr int SCREEN_WIDTH = 900;
-constexpr int SCREEN_HEIGHT = 500;
-constexpr int COLS = SCREEN_WIDTH / CELL_SIZE; 
+constexpr int SCREEN_HEIGHT = 500; constexpr int COLS = SCREEN_WIDTH / CELL_SIZE; 
 constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE; 
 
 
 enum class CellType {
     Empty=0,
-    Sand=1,
+    Stone=1,
+    Sand=2,
 };
 
-// rows, col ;; y , x
+// [rows, col] == [y,x]
 std::array<std::array<CellType, COLS>, ROWS> grid{};
 
 bool isEmpty(int row, int col)
@@ -27,13 +31,13 @@ bool isEmpty(int row, int col)
     return grid[static_cast<std::size_t>(row)][static_cast<std::size_t>(col)] == CellType::Empty;
 }
 
-void moveParticle(const int& row, const int& col, const int& newRow, const int& newCol)
+void moveParticle(int row, int col, int newRow, int newCol)
 {
     grid[newRow][newCol] = grid[row][col];
     grid[row][col] = CellType::Empty;
 }
 
-void updateParticle(const int& row, const int& col)
+void updateParticle(int row, int col)
 {
     if (isEmpty(row + 1, col))
     {
@@ -69,17 +73,54 @@ int main()
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Sand Simulator");
     SetTargetFPS(60);
 
+    CellType element = CellType::Sand;
+
+    std::vector<btncoord> btns = getBtns();
+
     while (!WindowShouldClose())
     {
+        btnBar();
+        Vector2 mouse = GetMousePosition();
+
+        if (BtnType btn = checkBtn(mouse, btns); IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && btn != BtnType::Empty)
+        {
+            switch (btn)
+            {
+                case BtnType::Sand:
+                    element = CellType::Sand;
+                    break;
+                case BtnType::Stone:
+                    element = CellType::Stone;
+                    break;
+                default:
+                    break;
+            }
+        } 
+
         if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
         {
-            Vector2 mouse = GetMousePosition();
             int x = mouse.x / static_cast<int>(CELL_SIZE);
             int y = mouse.y / static_cast<int>(CELL_SIZE);
 
             if (isEmpty(y, x))
             {
-                grid[y][x] = CellType::Sand;
+                switch (element)
+                {
+                    case CellType::Sand:
+                        grid[y][x] = element;
+                        break;
+                    case CellType::Stone:
+                        if (isEmpty(y, x+1) && isEmpty(y+1,x) && isEmpty(y+1, x+1))
+                        {
+                            grid[y][x] = element;
+                            grid[y+1][x] = element;
+                            grid[y][x+1] = element;
+                            grid[y+1][x+1] = element;
+                        }
+                        break;
+                    default:
+                        break;
+                }
             }
         }
 
@@ -93,11 +134,20 @@ int main()
         {
             for (int c = 0; c < COLS; ++c)
             {
-                if (grid[r][c] == CellType::Sand)
+                Color color;
+                switch (grid[r][c])
                 {
-                    DrawRectangle(c * static_cast<int>(CELL_SIZE), r * static_cast<int>(CELL_SIZE), 
-                                  static_cast<int>(PARTICLE_SIZE), static_cast<int>(PARTICLE_SIZE), YELLOW);
+                    case CellType::Sand:
+                        color = YELLOW;
+                        break;
+                    case CellType::Stone:
+                        color = GRAY;
+                        break;
+                    default:
+                        continue;
                 }
+                DrawRectangle(c * static_cast<int>(CELL_SIZE), r * static_cast<int>(CELL_SIZE), 
+                                  static_cast<int>(PARTICLE_SIZE), static_cast<int>(PARTICLE_SIZE), color);
             }
         }
         EndDrawing();
