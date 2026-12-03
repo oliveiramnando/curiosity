@@ -8,8 +8,9 @@
 constexpr int PARTICLE_SIZE{3};
 constexpr int CELL_SIZE{PARTICLE_SIZE};
 
-constexpr int SCREEN_WIDTH = 900;
-constexpr int SCREEN_HEIGHT = 500; constexpr int COLS = SCREEN_WIDTH / CELL_SIZE; 
+constexpr int SCREEN_WIDTH = 1000;
+constexpr int SCREEN_HEIGHT = 600; 
+constexpr int COLS = SCREEN_WIDTH / CELL_SIZE; 
 constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE; 
 
 
@@ -67,6 +68,31 @@ void updateGrid()
     }
 }
 
+std::vector<std::array<int, 2>> stoneChunk(int row, int col)
+{
+    // pass in row and col; find the 4 block chunk its 
+    std::vector<std::array<int, 2>> stoneChunk{};
+
+    // convert to grid size, and then convert to chunk size
+    row = row / PARTICLE_SIZE;
+    col = col / PARTICLE_SIZE;
+    
+    int chunkRow = 2 * (row / 2);
+    int chunkCol = 2 * (col / 2 ); 
+
+    std::array<int, 2> topLeft{ chunkRow, chunkCol };
+    std::array<int, 2> topRight{ chunkRow + 1, chunkCol };
+    std::array<int, 2> bottomLeft{ chunkRow, chunkCol + 1 };
+    std::array<int, 2> bottomRight{ chunkRow + 1, chunkCol + 1};
+
+    stoneChunk.push_back(topLeft);
+    stoneChunk.push_back(topRight);
+    stoneChunk.push_back(bottomLeft);
+    stoneChunk.push_back(bottomRight);
+
+    return stoneChunk;
+}
+
 
 int main()
 {
@@ -104,19 +130,34 @@ int main()
 
             if (isEmpty(y, x))
             {
+                std::vector<std::array<int, 2>> chunk = stoneChunk(mouse.y, mouse.x);
                 switch (element)
                 {
                     case CellType::Sand:
                         grid[y][x] = element;
                         break;
                     case CellType::Stone:
-                        if (isEmpty(y, x+1) && isEmpty(y+1,x) && isEmpty(y+1, x+1))
+                        for (auto& [r, c] : chunk)
                         {
-                            grid[y][x] = element;
-                            grid[y+1][x] = element;
-                            grid[y][x+1] = element;
-                            grid[y+1][x+1] = element;
+                            if (!isEmpty(r, c))
+                            {
+                                break;
+                            }
                         }
+
+                        for (auto& [r, c] : chunk)
+                        {
+                            grid[r][c] = element; 
+                        }
+
+
+                        // if (isEmpty(y, x+1) && isEmpty(y+1,x) && isEmpty(y+1, x+1))
+                        // {
+                        //     grid[y][x] = element;
+                        //     grid[y+1][x] = element;
+                        //     grid[y][x+1] = element;
+                        //     grid[y+1][x+1] = element;
+                        // }
                         break;
                     default:
                         break;
