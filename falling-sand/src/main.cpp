@@ -2,6 +2,7 @@
 #include <array>
 #include <vector>
 #include <iostream>
+#include <random>
 
 #include "button.hpp"
 
@@ -16,8 +17,9 @@ constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE;
 
 enum class CellType {
     Empty=0,
-    Stone=1,
-    Sand=2,
+    Sand=1,
+    Stone=2,
+    Water=3,
 };
 
 // [rows, col] == [y,x]
@@ -38,7 +40,7 @@ void moveParticle(int row, int col, int newRow, int newCol)
     grid[row][col] = CellType::Empty;
 }
 
-void updateParticle(int row, int col)
+void updateSand(int row, int col)
 {
     if (isEmpty(row + 1, col))
     {
@@ -54,6 +56,54 @@ void updateParticle(int row, int col)
     }
 }
 
+void updateWater(int row, int col)
+{
+    if (isEmpty(row + 1, col))
+    {
+        moveParticle(row, col, row + 1, col);
+        return;
+    }
+    int randDirection = rand() % 2; // 0 is left, 1 is right
+    
+    if (randDirection == 0)
+    {
+        if (isEmpty(row + 1, col - 1))
+        {
+            moveParticle(row, col, row + 1, col - 1);
+        }
+        else if (isEmpty(row, col - 1))
+        {
+            moveParticle(row, col, row, col - 1);
+        }
+    }
+    else 
+    {
+        if (isEmpty(row + 1, col + 1))
+        {
+            moveParticle(row, col, row + 1, col + 1);
+        }
+        else if (isEmpty(row, col + 1))
+        {
+            moveParticle(row, col, row, col + 1);
+        }
+    }
+    // if (isEmpty(row + 1, col - 1))
+    // {
+    //     moveParticle(row, col, row + 1, col - 1);
+    // }
+    // else if (isEmpty(row + 1, col + 1))
+    // {
+    //     moveParticle(row, col, row + 1, col + 1);
+    // }
+    // else if (isEmpty(row, col - 1))
+    // {
+    //     moveParticle(row, col, row, col - 1);
+    // }
+    // else if (isEmpty(row, col + 1))
+    // {
+    //     moveParticle(row, col, row, col + 1);
+    // }
+}
 void updateGrid()
 {
     for (int r = ROWS-1; r >= 0; --r)
@@ -62,7 +112,11 @@ void updateGrid()
         {
             if (grid[r][c] == CellType::Sand)
             {
-                updateParticle(r, c);
+                updateSand(r, c);
+            }
+            else if (grid[r][c] == CellType::Water)
+            {
+                updateWater(r, c);
             }
         }
     }
@@ -118,6 +172,9 @@ int main()
                 case BtnType::Stone:
                     element = CellType::Stone;
                     break;
+                case BtnType::Water:
+                    element = CellType::Water;
+                    break;
                 default:
                     break;
             }
@@ -150,14 +207,9 @@ int main()
                             grid[r][c] = element; 
                         }
 
-
-                        // if (isEmpty(y, x+1) && isEmpty(y+1,x) && isEmpty(y+1, x+1))
-                        // {
-                        //     grid[y][x] = element;
-                        //     grid[y+1][x] = element;
-                        //     grid[y][x+1] = element;
-                        //     grid[y+1][x+1] = element;
-                        // }
+                        break;
+                    case CellType::Water:
+                        grid[y][x] = element;
                         break;
                     default:
                         break;
@@ -183,6 +235,9 @@ int main()
                         break;
                     case CellType::Stone:
                         color = GRAY;
+                        break;
+                    case CellType::Water:
+                        color = BLUE;
                         break;
                     default:
                         continue;
