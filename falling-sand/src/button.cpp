@@ -19,8 +19,11 @@ void btnBar()
     DrawRectangle( 0, 0, screenWidth, barHeight, DARKGRAY);
     // top left == 0,0; bottom right == 500, 900/7
     int centerY = (barHeight - Button::BTN_HEIGHT)/2;  
+
+    // make this into for loop
     drawButton(centerY, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Sand");
     drawButton(centerY*2 + Button::BTN_WIDTH, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Stone");
+    drawButton(centerY*3 + Button::BTN_WIDTH*2, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Water");
 }
 
 std::vector<btncoord> getBtns()
@@ -51,7 +54,11 @@ BtnType checkBtn(Vector2 mouse, const std::vector<btncoord>& btns)
             {
                 return BtnType::Sand;
             }
-            return BtnType::Stone;
+            if (i == 1)
+            {
+                return BtnType::Stone;
+            }
+            return BtnType::Water;
         }
         ++i;
     }
