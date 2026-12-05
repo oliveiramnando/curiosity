@@ -24,6 +24,7 @@ void btnBar()
     drawButton(centerY, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Sand");
     drawButton(centerY*2 + Button::BTN_WIDTH, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Stone");
     drawButton(centerY*3 + Button::BTN_WIDTH*2, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Water");
+    drawButton(centerY*4 + Button::BTN_WIDTH*3, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Smoke");
 }
 
 std::vector<btncoord> getBtns()
@@ -58,7 +59,11 @@ BtnType checkBtn(Vector2 mouse, const std::vector<btncoord>& btns)
             {
                 return BtnType::Stone;
             }
-            return BtnType::Water;
+            if (i == 2)
+            {
+                return BtnType::Water;
+            }
+            return BtnType::Smoke;
         }
         ++i;
     }

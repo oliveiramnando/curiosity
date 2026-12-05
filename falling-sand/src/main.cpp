@@ -1,8 +1,9 @@
 #include <raylib.h>
 #include <array>
 #include <vector>
-#include <iostream>
+#include <iostream> 
 #include <random>
+#include <set>
 
 #include "button.hpp"
 
@@ -20,11 +21,13 @@ enum class CellType {
     Sand=1,
     Stone=2,
     Water=3,
+    Smoke=4,
     Border=10,
 };
 
 // [rows, col] == [y,x]
 std::array<std::array<CellType, COLS>, ROWS> grid{};
+std::set<std::vector<int>> trackSmoke;
 
 bool isEmpty(int row, int col)
 {   // check if cell is bounds
@@ -44,7 +47,7 @@ CellType checkParticle(int row, int col)
     return grid[static_cast<std::size_t>(row)][static_cast<std::size_t>(col)];
 }
 
-bool freeSpace(int row, int col, int direction, int& freeCol)
+bool freeSpace(int row, int col, int direction, const CellType& element, int& freeCol)
 {
     // flatten water as much as possible
     if (row < 0 || row >= ROWS || col < 0 || col >= COLS)
@@ -61,7 +64,7 @@ bool freeSpace(int row, int col, int direction, int& freeCol)
                 freeCol = c;
                 return true;
             }
-            if (checkParticle(row, c) != CellType::Water)
+            if (checkParticle(row, c) != element)
             {
                 break;
             }
@@ -73,7 +76,7 @@ bool freeSpace(int row, int col, int direction, int& freeCol)
                 freeCol = c;
                 return true;
             }
-            if (checkParticle(row, c) != CellType::Water)
+            if (checkParticle(row, c) != element)
             {
                 break;
             }
@@ -89,7 +92,7 @@ bool freeSpace(int row, int col, int direction, int& freeCol)
                 freeCol = c;
                 return true;
             }
-            if (checkParticle(row, c) != CellType::Water)
+            if (checkParticle(row, c) != element)
             {
                 break;
             }
@@ -101,7 +104,7 @@ bool freeSpace(int row, int col, int direction, int& freeCol)
                 freeCol = c;
                 return true;
             }
-            if (checkParticle(row, c) != CellType::Water)
+            if (checkParticle(row, c) != element)
             {
                 break;
             }
@@ -115,6 +118,7 @@ void moveParticle(int row, int col, int newRow, int newCol)
 {
     grid[newRow][newCol] = grid[row][col];
     grid[row][col] = CellType::Empty;
+
 }
 
 void updateSand(int row, int col)
@@ -145,7 +149,7 @@ void updateWater(int row, int col)
     // if water is on top of another water particle, then check left and right, if not one direction then the other, if no space, then leave on top
     int randDirection = rand() % 2; // 0 is left, 1 is right
     int freeCol{};
-    if (freeSpace(row + 1, col, randDirection, freeCol)) 
+    if (freeSpace(row + 1, col, randDirection, CellType::Water, freeCol)) 
     {
         moveParticle(row, col, row+1, freeCol);
         return;
@@ -164,8 +168,44 @@ void updateWater(int row, int col)
     }
 }
 
+void updateSmoke(int row, int col)
+{
+    if (isEmpty(row - 1, col))
+    {
+        moveParticle(row, col, row - 1, col);
+        std::vector<int> newCoord{};
+        newCoord.push_back(row-1);
+        newCoord.push_back(col);
+        trackSmoke.insert(newCoord);
+        return;
+    }
+
+    // water moves horizontally when it is on top of a water particle, and there is space to either the left side or the right
+    // if water is on top of another water particle, then check left and right, if not one direction then the other, if no space, then leave on top
+    int randDirection = rand() % 2; // 0 is left, 1 is right
+    int freeCol{};
+    if (freeSpace(row - 1, col, randDirection, CellType::Smoke, freeCol)) 
+    {
+        moveParticle(row, col, row-1, freeCol);
+        return;
+    }
+
+    // run off slope: 
+    if (isEmpty(row, col-1) && !isEmpty(row,col+1) && checkParticle(row, col+1) != CellType::Smoke)
+    {
+        moveParticle(row, col, row, col-1);
+        return;
+    }
+    if (isEmpty(row, col+1) && !isEmpty(row,col-1) && checkParticle(row, col-1) != CellType::Smoke)
+    {
+        moveParticle(row, col, row, col+1);
+        return;
+    }
+}
+
 void updateGrid()
 {
+    trackSmoke.clear();
     for (int r = ROWS-1; r >= 0; --r)
     {
         for (int c = 0; c < COLS; ++c)
@@ -178,8 +218,13 @@ void updateGrid()
             {
                 updateWater(r, c);
             }
+            else if (grid[r][c] == CellType::Smoke && !trackSmoke.contains(std::vector{r,c}))
+            {
+                updateSmoke(r, c);
+            }
         }
     }
+    trackSmoke.clear();
 }
 
 std::vector<std::array<int, 2>> stoneChunk(int row, int col)
@@ -235,6 +280,9 @@ int main()
                 case BtnType::Water:
                     element = CellType::Water;
                     break;
+                case BtnType::Smoke:
+                    element = CellType::Smoke;
+                    break;
                 default:
                     break;
             }
@@ -271,6 +319,9 @@ int main()
                     case CellType::Water:
                         grid[y][x] = element;
                         break;
+                    case CellType::Smoke:
+                        grid[y][x] = element;
+                        break;
                     default:
                         break;
                 }
@@ -294,10 +345,13 @@ int main()
                         color = YELLOW;
                         break;
                     case CellType::Stone:
-                        color = GRAY;
+                        color = DARKGRAY;
                         break;
                     case CellType::Water:
                         color = BLUE;
+                        break;
+                    case CellType::Smoke:
+                        color = LIGHTGRAY;
                         break;
                     default:
                         continue;

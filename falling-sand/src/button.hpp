@@ -9,7 +9,7 @@ namespace Button
     constexpr int BTN_WIDTH = 100;
     constexpr int BTN_HEIGHT = 50;
     constexpr int FONT_SIZE = 15;
-    inline constexpr int NUM_BTN = 3;
+    inline constexpr int NUM_BTN = 4;
 }
 
 struct btncoord 
@@ -24,6 +24,7 @@ enum class BtnType
     Sand=1,
     Stone=2,
     Water=3,
+    Smoke=4,
 };
 
 
