@@ -140,35 +140,36 @@ void updateWater(int row, int col)
         moveParticle(row, col, row + 1, col);
         return;
     }
-   
+
     // water moves horizontally when it is on top of a water particle, and there is space to either the left side or the right
     // if water is on top of another water particle, then check left and right, if not one direction then the other, if no space, then leave on top
     int randDirection = rand() % 2; // 0 is left, 1 is right
     int freeCol{};
-    if (freeSpace(row+1, col, randDirection, freeCol)) 
+    if (freeSpace(row + 1, col, randDirection, freeCol)) 
     {
         moveParticle(row, col, row+1, freeCol);
         return;
     }
 
-    if (isEmpty(row + 1, col - 1))
+    CellType bellow = checkParticle(row+1, col);
+    if (bellow == CellType::Water || bellow == CellType::Stone || bellow == CellType::Border)
     {
-        if (freeSpace(row, col-1, 0, freeCol))
-        {
-            moveParticle(row, col, row, freeCol);
-        }
-        return;
-    }
-    else if (isEmpty(row + 1, col + 1))
-    {
-        if (freeSpace(row, col-1, 0, freeCol))
-        {
-            moveParticle(row, col, row, freeCol);
-        }
         return;
     }
 
+    // run off slope: 
+    if (isEmpty(row, col-1))
+    {
+        moveParticle(row, col, row, col-1);
+        return;
+    }
+    if (isEmpty(row, col + 1))
+    {
+        moveParticle(row, col, row, col+1);
+        return;
+    }
 }
+
 void updateGrid()
 {
     for (int r = ROWS-1; r >= 0; --r)
