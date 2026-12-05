@@ -151,19 +151,13 @@ void updateWater(int row, int col)
         return;
     }
 
-    CellType bellow = checkParticle(row+1, col);
-    if (bellow == CellType::Water || bellow == CellType::Stone || bellow == CellType::Border)
-    {
-        return;
-    }
-
     // run off slope: 
-    if (isEmpty(row, col-1))
+    if (isEmpty(row, col-1) && !isEmpty(row,col+1) && checkParticle(row, col+1) != CellType::Water)
     {
         moveParticle(row, col, row, col-1);
         return;
     }
-    if (isEmpty(row, col + 1))
+    if (isEmpty(row, col+1) && !isEmpty(row,col-1) && checkParticle(row, col-1) != CellType::Water)
     {
         moveParticle(row, col, row, col+1);
         return;
