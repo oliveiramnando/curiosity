@@ -27,7 +27,7 @@ enum class CellType {
 
 // [rows, col] == [y,x]
 std::array<std::array<CellType, COLS>, ROWS> grid{};
-std::set<std::vector<int>> trackSmoke;
+std::array<std::array<bool, COLS>, ROWS> updated{};
 
 bool isEmpty(int row, int col)
 {   // check if cell is bounds
@@ -119,6 +119,8 @@ void moveParticle(int row, int col, int newRow, int newCol)
     grid[newRow][newCol] = grid[row][col];
     grid[row][col] = CellType::Empty;
 
+    updated[newRow][newCol] = true;
+    updated[row][col] = false;
 }
 
 void updateSand(int row, int col)
@@ -173,10 +175,6 @@ void updateSmoke(int row, int col)
     if (isEmpty(row - 1, col))
     {
         moveParticle(row, col, row - 1, col);
-        std::vector<int> newCoord{};
-        newCoord.push_back(row-1);
-        newCoord.push_back(col);
-        trackSmoke.insert(newCoord);
         return;
     }
 
@@ -205,11 +203,19 @@ void updateSmoke(int row, int col)
 
 void updateGrid()
 {
-    trackSmoke.clear();
+    for (auto& row : updated)
+    {
+        row.fill(false);
+    }
     for (int r = ROWS-1; r >= 0; --r)
     {
         for (int c = 0; c < COLS; ++c)
         {
+            if (updated[r][c])
+            {
+                continue;
+            }
+
             if (grid[r][c] == CellType::Sand)
             {
                 updateSand(r, c);
@@ -218,13 +224,12 @@ void updateGrid()
             {
                 updateWater(r, c);
             }
-            else if (grid[r][c] == CellType::Smoke && !trackSmoke.contains(std::vector{r,c}))
+            else if (grid[r][c] == CellType::Smoke)
             {
                 updateSmoke(r, c);
             }
         }
     }
-    trackSmoke.clear();
 }
 
 std::vector<std::array<int, 2>> stoneChunk(int row, int col)
@@ -321,6 +326,7 @@ int main()
                         break;
                     case CellType::Smoke:
                         grid[y][x] = element;
+                        updated[y][x] = false;
                         break;
                     default:
                         break;
