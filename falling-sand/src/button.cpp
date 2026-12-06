@@ -1,6 +1,5 @@
 #include "button.hpp"
 
-
 void drawButton(int x, int y, int width, int height, std::string name)
 {
     Rectangle btn(x, y, width, height);
@@ -20,11 +19,12 @@ void btnBar()
     // top left == 0,0; bottom right == 500, 900/7
     int centerY = (barHeight - Button::BTN_HEIGHT)/2;  
 
-    // make this into for loop
-    drawButton(centerY, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Sand");
-    drawButton(centerY*2 + Button::BTN_WIDTH, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Stone");
-    drawButton(centerY*3 + Button::BTN_WIDTH*2, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Water");
-    drawButton(centerY*4 + Button::BTN_WIDTH*3, centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, "Smoke");
+    int i = 0;
+    for (auto& name : Button::ButtonList)
+    {
+        drawButton(centerY * (i+1) + (Button::BTN_WIDTH*i), centerY, Button::BTN_WIDTH, Button::BTN_HEIGHT, name);
+        ++i;
+    }
 }
 
 std::vector<btncoord> getBtns()

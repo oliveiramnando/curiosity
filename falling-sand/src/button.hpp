@@ -3,6 +3,8 @@
 #include <raylib.h>
 #include <string>
 #include <vector>
+#include <array>
+#include <string>
 
 namespace Button 
 {
@@ -10,6 +12,7 @@ namespace Button
     constexpr int BTN_HEIGHT = 50;
     constexpr int FONT_SIZE = 15;
     inline constexpr int NUM_BTN = 4;
+    inline std::array<std::string, Button::NUM_BTN> ButtonList{"Sand", "Stone", "Water", "Smoke"};
 }
 
 struct btncoord 
