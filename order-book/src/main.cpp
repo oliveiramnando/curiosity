@@ -33,6 +33,8 @@ int main()
     std::vector<Order> buys;
     std::vector<Order> sells;
 
+    int price{};
+    int shares{};
     while (true) 
     {
         std::getline(std::cin, line);
@@ -40,14 +42,7 @@ int main()
 
         std::vector<std::string> args;
         std::string command;
-        int price{};
-        int shares{};
 
-        // if (!(stream >> command >> price >> shares))
-        // {
-        //     std::cout << "Invalid input" << std::endl;
-        //     continue;
-        // }
         std::string val{};
         while (stream >> val) 
         {
@@ -60,7 +55,6 @@ int main()
         }
         command = args[0];
 
-
         if (auto it = commands.find(command); it != commands.end())
         {
             switch (it->second) 
@@ -70,8 +64,16 @@ int main()
                     if (args.size() != 3) 
                     {
                         std::cout << "invalid command" << std::endl;
+                        continue;
                     }
-                    Order b{std::stoi(args[1]), std::stoi(args[2])};
+                    try {
+                        price = std::stoi(args[1]);  
+                        shares = std::stoi(args[2]);  
+                    } catch (...) {
+                        std::cerr << "price and shares must be integers" << std::endl; 
+                        continue;
+                    }
+                    Order b{price, shares};
                     buys.push_back(b);
                     break;
                 }
@@ -80,8 +82,16 @@ int main()
                     if (args.size() != 3) 
                     {
                         std::cout << "invalid command" << std::endl;
+                        continue;
                     }
-                    Order s{std::stoi(args[1]), std::stoi(args[2])};
+                    try {
+                        price = std::stoi(args[1]);  
+                        shares = std::stoi(args[2]);  
+                    } catch (...) {
+                        std::cerr << "price and shares must be integers" << std::endl; 
+                        continue;
+                    }
+                    Order s{price, shares};
                     sells.push_back(s);
                     break;
                 }
