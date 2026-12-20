@@ -3,6 +3,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 struct Order 
 {
@@ -37,6 +38,16 @@ int main()
     int shares{};
     while (true) 
     {
+        std::sort(buys.begin(), buys.end(),
+                  [](const Order& a, const Order& b)
+                  {
+                    return a.price > b.price; // Descending 
+                  });
+        std::sort(sells.begin(), sells.end(),
+                  [](const Order& a, const Order& b)
+                  {
+                    return a.price < b.price; // Ascending 
+                  });
         std::getline(std::cin, line);
         std::istringstream stream(line);
 
